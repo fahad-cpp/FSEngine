@@ -108,59 +108,6 @@ void handleInput(FS::Window &window, Camera &camera, float dt) {
     }
     cameraMovementSystem(camera, window, mouseLocked, dt);
 }
-void imguiScenePanel(Scene &scene, float diff) {
-    // keep frame times in static ring buffer and initialize linear imgui buffer with it
-    constexpr uint32_t FRAME_COUNT = 256;
-    static float ringBuffer[FRAME_COUNT]{ 0.f };
-    static float imguiFrames[FRAME_COUNT]{ 0.f };
-    static uint32_t ringIndex = 0;
-
-    std::fill_n(imguiFrames, FRAME_COUNT, 0.f);
-    ringBuffer[ringIndex] = diff;
-    ringIndex             = ++ringIndex % FRAME_COUNT;
-
-    uint32_t index = ringIndex + 1;
-    for (uint32_t i = 0; i < FRAME_COUNT; ++i) {
-        imguiFrames[i] = ringBuffer[index];
-        index          = ++index % FRAME_COUNT;
-    }
-
-    ImGui::Begin("FSEngine");
-    ImGui::PlotLines(" ", imguiFrames, FRAME_COUNT, 0, "FRAMETIME", FLT_MIN, FLT_MAX, ImVec2(256, 100));
-    ImGui::Text("%.2f ms", diff);
-    ImGui::Text("%.2f FPS", (1000.f / diff));
-    if (ImGui::TreeNode("Entities")) {
-        for (uint32_t i = 0; i < scene.entities.size(); i++) {
-            const std::string label = "Entity " + std::to_string(i);
-            if (ImGui::TreeNode(label.c_str())) {
-                if (ImGui::TreeNode("Transform")) {
-                    Transform &transform = scene.entities[i].transform;
-                    ImGui::DragFloat3("position", &transform.position.x, 1.f / 10.f, -100.f, 100.f);
-                    ImGui::DragFloat3("rotation", &transform.rotation.x, 1.f / radians(360), radians(0), radians(360));
-                    ImGui::DragFloat("scale", &transform.scale, 1.f / 100.f, 0.f, 100.f);
-
-                    ImGui::TreePop();
-                }
-                ImGui::TreePop();
-            }
-        }
-        ImGui::TreePop();
-    }
-    if (ImGui::TreeNode("Lights")) {
-        for (uint32_t i = 0; i < scene.lights.size(); ++i) {
-            const std::string label = "Light " + std::to_string(i);
-            if (ImGui::TreeNode(label.c_str())) {
-                Light &light = scene.lights[i];
-                ImGui::DragFloat3("Vec", &light.vec.x, 1.f / 10.f, -100.f, 100.f);
-                ImGui::DragFloat("radius", &light.radius, 1.f / 10.f, 0.f, 100.f);
-                ImGui::DragFloat("illumination", &light.illum, 1.f / 100.f, 0.f, 1.f);
-                ImGui::TreePop();
-            }
-        }
-        ImGui::TreePop();
-    }
-    ImGui::End();
-}
 int main() {
     Timer timer;
     Timer initTimer;
@@ -303,7 +250,7 @@ int main() {
         startTimer(timer);
         imgui.handleInput(window);
         imgui.beginFrame();
-        imguiScenePanel(scene, diff);
+        imgui.drawScenePanel(scene, diff);
 
         renderScene(deviceContext, swapchainContext, window, renderer, imgui, camera, scene);
         handleInput(window, camera, diff);
