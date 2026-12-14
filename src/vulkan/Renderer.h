@@ -4,7 +4,6 @@
 #include "../Scene.h"
 #include "SwapchainContext.h"
 
-
 struct FrameData {
     VkCommandBuffer commandBuffer;
     VkSemaphore imageAcquireSemaphore;
@@ -16,7 +15,8 @@ struct GraphicsPipeline {
 };
 
 struct VulkanRenderer {
-    uint32_t lightCount;
+    uint32_t lightCount{ 0 };
+    uint32_t entityCount{ 0 };
 
     GraphicsPipeline pipeline{};
     uint32_t frameIndex                                        = 0;
@@ -30,8 +30,7 @@ struct VulkanRenderer {
     Buffer vertexBuffer{};
     Buffer indexBuffer{};
     Scene scene{};
-    std::vector<VulkanEntity> entities{};
-    std::vector<Texture> textures{};
+    std::vector<VulkanTexture> textures{};
 };
 VkResult createPipelineLayout(DeviceContext &deviceContext, GraphicsPipeline &pipeline);
 VkVertexInputBindingDescription getBindingDescription();
@@ -41,8 +40,8 @@ VkResult createDescriptorSets(DeviceContext &deviceContext, VulkanRenderer &rend
 VkShaderModule createShaderModule(VkDevice &device, const std::vector<char> &code);
 void createGraphicsPipeline(DeviceContext &deviceContext, SwapchainContext &swapchainContext, GraphicsPipeline &pipeline, const std::string &shaderPath);
 void updateUniformBuffer(const SwapchainContext &swapchainContext, const VulkanRenderer &renderer, const Camera &camera);
-void recordCommandBuffer(FrameData frameData, SwapchainContext &swapchainContext, VulkanRenderer &renderer,ImGuiLayer& imgui, uint32_t imageIndex, uint32_t frameIndex);
-void renderScene(DeviceContext &deviceContext, SwapchainContext &swapchainContext, FS::Window &window, VulkanRenderer &renderer,ImGuiLayer& imgui, const Camera &camera, const Scene &scene);
+void recordCommandBuffer(FrameData frameData, SwapchainContext &swapchainContext, VulkanRenderer &renderer, ImGuiLayer &imgui, uint32_t imageIndex, uint32_t frameIndex);
+void renderScene(DeviceContext &deviceContext, SwapchainContext &swapchainContext, FS::Window &window, VulkanRenderer &renderer, ImGuiLayer &imgui, const Camera &camera, const Scene &scene);
 void initPipeline(DeviceContext &deviceContext, SwapchainContext &swapchainContext, GraphicsPipeline &pipeline);
 void cleanupPipeline(DeviceContext &deviceContext, GraphicsPipeline &pipeline);
 void setScene(DeviceContext &deviceContext, VulkanRenderer &renderer, Scene &scene);

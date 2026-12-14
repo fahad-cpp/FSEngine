@@ -293,8 +293,8 @@ void generateMipMaps(VkCommandBuffer commandBuffer, VkImage image, int32_t texWi
 
     vkCmdPipelineBarrier2(commandBuffer, &dependencyInfo);
 }
-Texture createTexture(DeviceContext &deviceContext, const std::string &filepath) {
-    Texture texture = {};
+VulkanTexture createTexture(DeviceContext &deviceContext, const std::string &filepath) {
+    VulkanTexture texture = {};
     const bool exists = std::filesystem::exists(filepath);
     int texWidth, texHeight, texChannels;
     uint8_t *pixels        = nullptr;
@@ -352,7 +352,7 @@ Texture createTexture(DeviceContext &deviceContext, const std::string &filepath)
     texture.imageView = createImageView(deviceContext, texture.image.image, VK_FORMAT_R8G8B8A8_SRGB, VK_IMAGE_ASPECT_COLOR_BIT, mipLevels);
     return texture;
 }
-void cleanupTexture(DeviceContext &deviceContext, Texture &texture) {
+void cleanupTexture(DeviceContext &deviceContext, VulkanTexture &texture) {
     cleanupImage(deviceContext, texture.image);
     vkDestroyImageView(deviceContext.device, texture.imageView, nullptr);
 }

@@ -90,7 +90,7 @@ VkResult createDescriptorSets(DeviceContext &deviceContext, VulkanRenderer &rend
     const VkDescriptorBufferInfo storageBufferInfo = {
         .buffer = renderer.entityBuffer.bufferHandle,
         .offset = 0,
-        .range  = sizeof(EntityBufferData) * renderer.entities.size()
+        .range  = sizeof(EntityBufferData) * renderer.entityCount
     };
     VkDescriptorImageInfo imageInfo[MAX_TEXTURES];
     for (uint32_t i = 0; i < renderer.textures.size(); i++) {
@@ -510,11 +510,11 @@ void recordCommandBuffer(FrameData frameData, SwapchainContext &swapchainContext
     };
     vkCmdSetScissor(frameData.commandBuffer, 0, 1, &scissor);
 
-    if (!renderer.entities.empty()) {
+    if (renderer.entityCount) {
         vkCmdBindDescriptorSets(frameData.commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, renderer.pipeline.pipelineLayout, 0, 1, &renderer.descriptorSets[frameIndex], 0, nullptr);
     }
     if (renderer.vertexBuffer.bufferHandle != VK_NULL_HANDLE && renderer.indexBuffer.bufferHandle != VK_NULL_HANDLE && renderer.indirectDrawBuffer.bufferHandle != VK_NULL_HANDLE) {
-        uint32_t entityCount  = static_cast<uint32_t>(renderer.entities.size());
+        uint32_t entityCount  = static_cast<uint32_t>(renderer.entityCount);
         VkDeviceSize vboffset = 0;
         vkCmdBindVertexBuffers(frameData.commandBuffer, 0, 1, &renderer.vertexBuffer.bufferHandle, &vboffset);
         vkCmdBindIndexBuffer(frameData.commandBuffer, renderer.indexBuffer.bufferHandle, 0, VK_INDEX_TYPE_UINT32);
@@ -605,7 +605,7 @@ void cleanupPipeline(DeviceContext &deviceContext, GraphicsPipeline &pipeline) {
 }
 void setScene(DeviceContext &deviceContext, VulkanRenderer &renderer, Scene &scene) {
     if (!renderer.textures.empty()) {
-        for (Texture &texture : renderer.textures) {
+        for (VulkanTexture &texture : renderer.textures) {
             cleanupTexture(deviceContext, texture);
         }
         renderer.textures.clear();
@@ -613,9 +613,9 @@ void setScene(DeviceContext &deviceContext, VulkanRenderer &renderer, Scene &sce
     if (renderer.descriptorSets[0] != VK_NULL_HANDLE) {
         vkFreeDescriptorSets(deviceContext.device, deviceContext.descriptorPool, MAX_FRAMES_IN_FLIGHT, renderer.descriptorSets);
     }
-    if (!renderer.entities.empty()) {
+    if (renderer.entityCount) {
         cleanupBuffer(deviceContext, renderer.entityBuffer);
-        renderer.entities.clear();
+        renderer.entityCount = 0;
     }
     if (renderer.lightBuffer.bufferHandle != VK_NULL_HANDLE) {
         cleanupBuffer(deviceContext, renderer.lightBuffer);
@@ -642,7 +642,7 @@ void setScene(DeviceContext &deviceContext, VulkanRenderer &renderer, Scene &sce
     const uint32_t entityCount = static_cast<uint32_t>(entities.size());
     const uint32_t lightCount  = static_cast<uint32_t>(scene.lights.size());
 
-    renderer.entities.resize(entityCount);
+    renderer.entityCount = entityCount;
     renderer.lightCount = lightCount;
 
     renderer.entityBuffer = createStorageBuffer(deviceContext, entityCount * sizeof(EntityBufferData));
@@ -704,7 +704,6 @@ void setScene(DeviceContext &deviceContext, VulkanRenderer &renderer, Scene &sce
         const uint32_t meshIndex       = entities[i].modelHandle;
         entityData[i].model            = modelMatrix(entities[i].transform);
         entityData[i].textureIndex     = meshIndex;
-        renderer.entities[i].meshIndex = meshIndex;
     }
     uploadToDeviceBuffer(deviceContext, renderer.entityBuffer, entityData.data(), entityCount * sizeof(EntityBufferData));
 
@@ -778,7 +777,7 @@ void cleanupVulkanRenderer(DeviceContext &deviceContext, VulkanRenderer &rendere
         vkDestroySemaphore(deviceContext.device, renderer.renderFinishedSemaphores[i], nullptr);
     }
 
-    for (Texture &texture : renderer.textures) {
+    for (VulkanTexture &texture : renderer.textures) {
         cleanupTexture(deviceContext, texture);
     }
 

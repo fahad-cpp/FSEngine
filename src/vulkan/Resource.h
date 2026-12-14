@@ -34,15 +34,12 @@ struct MappedBuffer {
     Buffer buffer;
     void *mapped;
 };
-struct VulkanEntity {
-    uint32_t meshIndex;
-};
-struct Texture {
+struct VulkanTexture {
     Image image;
     VkImageView imageView;
 };
 struct VulkanMesh {
-    Texture texture;
+    VulkanTexture texture;
 };
 
 // buffer
@@ -60,6 +57,6 @@ void cleanupImage(DeviceContext &deviceContext, Image &image);
 VkImageView createImageView(DeviceContext &deviceContext, VkImage image, const VkFormat format, const VkImageAspectFlags aspectFlags, uint32_t mipLevels);
 VkSampler createTextureSampler(DeviceContext &deviceContext);
 void generateMipMaps(VkCommandBuffer commandBuffer, VkImage image, int32_t texWidth, int32_t texHeight, uint32_t mipLevels);
-Texture createTexture(DeviceContext &deviceContext, const std::string &filepath);
-void cleanupTexture(DeviceContext &deviceContext, Texture &texture);
+VulkanTexture createTexture(DeviceContext &deviceContext, const std::string &filepath);
+void cleanupTexture(DeviceContext &deviceContext, VulkanTexture &texture);
 #endif
